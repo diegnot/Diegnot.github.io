@@ -6,6 +6,7 @@
   const weightStatus = $('weightStatus');
   const weightSummary = $('weightSummary');
   const weightHistory = $('weightHistory');
+  const weightChart = $('weightChart');
   const exerciseHistory = $('exerciseHistory');
   const WEIGHT_KEY = 'meu-treino-historico-peso-v1';
   const EX_KEY = 'meu-treino-historico-exercicios-v1';
@@ -24,8 +25,27 @@
   function safeText(value){
     return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
+  function renderWeightChart(weights){
+    if(!weights.length){
+      weightChart.innerHTML='<div class="chart-empty">Seu gráfico aparecerá aqui depois do primeiro registro.</div>';
+      return;
+    }
+    const data=weights.map(w=>({value:Number(String(w.value).replace(',','.')),date:String(w.date||'')})).filter(x=>Number.isFinite(x.value));
+    if(!data.length){weightChart.textContent='Não há registros válidos para exibir.';return;}
+    const width=640,height=250,left=48,right=18,top=20,bottom=48;
+    const min=Math.min(...data.map(d=>d.value)),max=Math.max(...data.map(d=>d.value));
+    const padding=Math.max((max-min)*0.22,0.5),low=min-padding,high=max+padding;
+    const x=i=>data.length===1?width/2:left+i*(width-left-right)/(data.length-1);
+    const y=v=>top+(high-v)*(height-top-bottom)/(high-low);
+    const points=data.map((d,i)=>`${x(i).toFixed(1)},${y(d.value).toFixed(1)}`).join(' ');
+    const grid=[0,1,2,3].map(i=>{const val=high-(high-low)*i/3,yy=y(val);return `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" stroke="#dce5e8" stroke-dasharray="4 5"/><text x="${left-9}" y="${yy+4}" text-anchor="end" fill="#a9bbc2" font-size="11">${val.toFixed(1).replace('.',',')}</text>`}).join('');
+    const dots=data.map((d,i)=>{const xx=x(i),yy=y(d.value),label=d.date.replace(/^\d{2}\/(\d{2})\/\d{4}$/,'$1');return `<circle cx="${xx}" cy="${yy}" r="5" fill="#70d6a6" stroke="#10252c" stroke-width="2"><title>${d.date}: ${d.value.toFixed(2).replace('.',',')} kg</title></circle><text x="${xx}" y="${height-17}" text-anchor="middle" fill="#b7c8ce" font-size="11">${label}</text>`}).join('');
+    const latest=data[data.length-1];
+    weightChart.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolução do peso corporal" preserveAspectRatio="xMidYMid meet">${grid}<polyline points="${points}" fill="none" stroke="#70d6a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="chart-current"><span>Último registro</span><strong>${latest.value.toFixed(2).replace('.',',')} kg</strong></div>`;
+  }
   function render(){
     const weights=read(WEIGHT_KEY);
+    renderWeightChart(weights);
     if(weights.length){
       const first=Number(String(weights[0].value).replace(',','.'));
       const last=Number(String(weights[weights.length-1].value).replace(',','.'));
