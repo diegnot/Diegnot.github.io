@@ -7,7 +7,6 @@
   const weightSummary = $('weightSummary');
   const weightHistory = $('weightHistory');
   const weightChart = $('weightChart');
-  const exerciseHistory = $('exerciseHistory');
   const WEIGHT_KEY = 'meu-treino-historico-peso-v1';
   const EX_KEY = 'meu-treino-historico-exercicios-v1';
   const CURRENT_KEY = 'meu-treino-peso-atual';
@@ -57,8 +56,6 @@
       weightSummary.textContent='Registre seu peso acima para começar a acompanhar sua evolução.';
       weightHistory.textContent='';
     }
-    const records=read(EX_KEY).slice().reverse().slice(0,10);
-    exerciseHistory.innerHTML=records.length?records.map(r=>'<div class="history-entry"><span>'+safeText(r.date)+' · '+safeText(r.name)+'<br><small>'+safeText(r.reps)+' repetições</small></span><strong>'+safeText(r.load)+'</strong></div>').join(''):'Nenhuma carga registrada ainda.';
   }
   try {
     const saved=localStorage.getItem(CURRENT_KEY);
