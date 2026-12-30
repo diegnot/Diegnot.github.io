@@ -35,3 +35,9 @@
 .progress-card small{color:#b8c7cd;font-size:12px}
 .load-chart{margin-top:12px}
 @media(max-width:430px){.progress-grid{grid-template-columns:1fr 1fr}.progress-card{padding:10px}.progress-card span{font-size:12px}}
+
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;color:#d5e0e4;font-size:12px}
+.legend-item i{display:inline-block;width:10px;height:10px;border-radius:50%}
+#loadSummary>div{margin-top:6px;color:#c7d4d8;font-size:13px}
+#loadSummary>strong{display:block;margin-bottom:5px}
